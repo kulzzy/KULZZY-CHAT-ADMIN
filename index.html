@@ -1,77 +1,161 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#06122a">
 <title>Kulzzy Chat Admin</title>
+
 <style>
 :root{--n:#06122a;--n2:#0c2045;--g:#ffd700;--line:#263653;--muted:#aab8cf}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--n);color:#fff;font-family:Arial,Helvetica,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+body{margin:0;background:var(--n);color:#fff;font-family:Arial,Helvetica,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
 #loginScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--n);z-index:50}
 .loginBox{width:100%;max-width:420px;background:#0b1a35;border:1px solid var(--g);border-radius:18px;padding:28px 22px;text-align:center}
-.logo{color:var(--g);font-size:28px;font-weight:900}.loginBox h2{margin:12px 0}.loginBox p{color:var(--muted);font-size:14px;line-height:1.5}
+.logo{color:var(--g);font-size:28px;font-weight:900}
+.loginBox h2{margin:12px 0}
+.loginBox p{color:var(--muted);font-size:14px;line-height:1.5}
 .loginBox input{display:block;width:100%;height:48px;margin:10px 0;padding:0 12px;border-radius:10px;border:1px solid #40516d;background:#020b1b;color:#fff;outline:none}
-.primary{background:var(--g);color:var(--n);border:0;border-radius:10px;padding:12px 16px;font-weight:900}.loginBox .primary{width:100%;margin-top:8px}
+.primary{background:var(--g);color:var(--n);border:0;border-radius:10px;padding:12px 16px;font-weight:900}
+.loginBox .primary{width:100%;margin-top:8px}
+
 #app{height:100dvh;min-height:500px;display:flex;flex-direction:column}
 .topbar{height:62px;flex:none;background:#0b1a35;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:12px}
-.topbar strong{color:var(--g);font-size:17px}.topbar .spacer{flex:1}.topbar button{border:1px solid #40516d;background:#102443;color:#fff;padding:8px 10px;border-radius:8px}
+.topbar strong{color:var(--g);font-size:17px}
+.topbar .spacer{flex:1}
+.topbar button{border:1px solid #40516d;background:#102443;color:#fff;padding:8px 10px;border-radius:8px}
+
 .layout{display:flex;flex:1;min-height:0}
 .sidebar{width:310px;max-width:42%;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.sidehead{padding:12px;border-bottom:1px solid var(--line)}.sidehead h3{margin:0 0 10px}.sidehead input{width:100%;height:40px;border:1px solid #40516d;border-radius:9px;background:#020b1b;color:#fff;padding:0 10px}
-#usersList{overflow:auto;flex:1}.userItem{width:100%;display:block;text-align:left;padding:13px 12px;border:0;border-bottom:1px solid #1b2c48;background:transparent;color:#fff}.userItem.active{background:#142a4b;border-left:3px solid var(--g)}.userItem strong{display:block;overflow-wrap:anywhere}.userItem small{display:block;color:var(--muted);margin-top:5px}
+.sidehead{padding:12px;border-bottom:1px solid var(--line)}
+.sidehead h3{margin:0 0 10px}
+.sidehead input{width:100%;height:40px;border:1px solid #40516d;border-radius:9px;background:#020b1b;color:#fff;padding:0 10px}
+#usersList{overflow:auto;flex:1}
+.userItem{width:100%;display:block;text-align:left;padding:13px 12px;border:0;border-bottom:1px solid #1b2c48;background:transparent;color:#fff}
+.userItem.active{background:#142a4b;border-left:3px solid var(--g)}
+.userItem strong{display:block;overflow-wrap:anywhere}
+.userItem small{display:block;color:var(--muted);margin-top:5px}
+
 .chatPanel{display:flex;flex:1;min-width:0;flex-direction:column}
 .chathead{min-height:64px;display:flex;align-items:center;gap:10px;padding:10px 13px;background:#081831;border-bottom:1px solid var(--line)}
 #backBtn{display:none;background:#102443;border:0;border-radius:8px;color:var(--g);padding:8px 10px}
-.chatheadInfo{flex:1;min-width:0}.chatheadInfo strong{display:block;overflow-wrap:anywhere}.chatheadInfo small{color:var(--muted);display:block;margin-top:4px}
+.chatheadInfo{flex:1;min-width:0}
+.chatheadInfo strong{display:block;overflow-wrap:anywhere}
+.chatheadInfo small{color:var(--muted);display:block;margin-top:4px}
+
 #adminMessages{flex:1;min-height:0;overflow:auto;padding:12px;background:#020b1b}
 .placeholder{height:100%;min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:25px}
-.msgrow{display:flex;margin:7px 0}.msgrow.customer{justify-content:flex-start}.msgrow.admin{justify-content:flex-end}.bubble{max-width:84%;min-width:75px;padding:9px 11px;border-radius:13px;overflow-wrap:anywhere}.customer .bubble{background:#123052;border-bottom-left-radius:4px}.admin .bubble{background:#806600;border-bottom-right-radius:4px}
-.bubble .who{font-size:11px;font-weight:bold;opacity:.8;margin-bottom:5px}.bubble .txt{font-size:14px;line-height:1.45;white-space:pre-wrap}.bubble img,.bubble video{display:block;max-width:min(290px,100%);max-height:350px;border-radius:8px;background:#000}.bubble audio{width:240px;max-width:100%}.bubble time{display:block;text-align:right;font-size:10px;opacity:.7;margin-top:6px}
-.composer{border-top:1px solid var(--line);padding:9px;background:#081831}.composerTop{display:flex;align-items:center;gap:8px;margin-bottom:8px}.composerTop small{color:var(--muted)}.composerRow{display:flex;align-items:flex-end;gap:7px}
+
+.msgrow{display:flex;margin:7px 0}
+.msgrow.customer{justify-content:flex-start}
+.msgrow.admin{justify-content:flex-end}
+.bubble{max-width:84%;min-width:75px;padding:9px 11px;border-radius:13px;overflow-wrap:anywhere}
+.customer .bubble{background:#123052;border-bottom-left-radius:4px}
+.admin .bubble{background:#806600;border-bottom-right-radius:4px}
+.bubble .who{font-size:11px;font-weight:bold;opacity:.8;margin-bottom:5px}
+.bubble .txt{font-size:14px;line-height:1.45;white-space:pre-wrap}
+.bubble img,.bubble video{display:block;max-width:min(290px,100%);max-height:350px;border-radius:8px;background:#000}
+.bubble audio{width:240px;max-width:100%}
+.bubble time{display:block;text-align:right;font-size:10px;opacity:.7;margin-top:6px}
+
+.composer{border-top:1px solid var(--line);padding:9px;background:#081831}
+.composerRow{display:flex;align-items:flex-end;gap:7px}
 .icon{width:43px;height:43px;flex:none;border:0;border-radius:50%;background:#102443;color:var(--g);font-size:19px}
 #adminInput{flex:1;min-width:0;min-height:43px;max-height:110px;resize:none;background:#020b1b;border:1px solid #40516d;border-radius:11px;color:#fff;padding:11px;outline:none}
 #adminSend{height:43px;width:46px;flex:none;border:0;border-radius:50%;background:var(--g);color:var(--n);font-weight:900;font-size:18px}
-#fileInput{display:none}.filePreview{display:none;padding:8px;margin-bottom:8px;border:1px solid #40516d;border-radius:8px;overflow-wrap:anywhere}.filePreview.active{display:flex;align-items:center;gap:10px}.filePreview span{flex:1;font-size:12px}.filePreview button{border:0;border-radius:50%;background:#b00020;color:#fff;width:28px;height:28px}
-.recording{display:none;color:#ff7373;font-size:12px;padding:5px}.recording.active{display:block}
+#fileInput{display:none}
+.filePreview{display:none;padding:8px;margin-bottom:8px;border:1px solid #40516d;border-radius:8px;overflow-wrap:anywhere}
+.filePreview.active{display:flex;align-items:center;gap:10px}
+.filePreview span{flex:1;font-size:12px}
+.filePreview button{border:0;border-radius:50%;background:#b00020;color:#fff;width:28px;height:28px}
+.recording{display:none;color:#ff7373;font-size:12px;padding:5px}
+.recording.active{display:block}
+
 #toast{position:fixed;z-index:100;bottom:18px;left:50%;transform:translateX(-50%);max-width:92%;display:none;padding:11px 15px;border:1px solid var(--g);border-radius:9px;background:#111d31;color:#fff;font-size:13px}
-#broadcastModal{position:fixed;inset:0;background:#000b;z-index:60;display:none;align-items:center;justify-content:center;padding:15px}#broadcastModal.open{display:flex}.modalBox{width:100%;max-width:480px;max-height:90dvh;overflow:auto;background:#0b1a35;border:1px solid var(--g);border-radius:15px;padding:18px}.modalBox h3{margin-top:0;color:var(--g)}.modalBox textarea{width:100%;min-height:120px;resize:vertical;background:#020b1b;color:#fff;border:1px solid #40516d;border-radius:9px;padding:11px}.modalBox input[type=file]{width:100%;margin:12px 0}.modalActions{display:flex;gap:8px;margin-top:12px}.secondary{background:#20334f;color:#fff;border:1px solid #40516d;border-radius:9px;padding:11px 14px}.modalActions button{flex:1}
+
+#broadcastModal{position:fixed;inset:0;background:#000b;z-index:60;display:none;align-items:center;justify-content:center;padding:15px}
+#broadcastModal.open{display:flex}
+.modalBox{width:100%;max-width:480px;max-height:90dvh;overflow:auto;background:#0b1a35;border:1px solid var(--g);border-radius:15px;padding:18px}
+.modalBox h3{margin-top:0;color:var(--g)}
+.modalBox textarea{width:100%;min-height:120px;resize:vertical;background:#020b1b;color:#fff;border:1px solid #40516d;border-radius:9px;padding:11px}
+.modalBox input[type=file]{width:100%;margin:12px 0}
+.modalActions{display:flex;gap:8px;margin-top:12px}
+.secondary{background:#20334f;color:#fff;border:1px solid #40516d;border-radius:9px;padding:11px 14px}
+.modalActions button{flex:1}
+
 @media(max-width:650px){
- #app{min-height:0}.sidebar{width:100%;max-width:100%;border-right:0}.chatPanel{display:none}.layout.showChat .sidebar{display:none}.layout.showChat .chatPanel{display:flex;width:100%}#backBtn{display:block}.topbar strong{font-size:15px}.topbar{padding:0 9px}.topbar button{padding:8px;font-size:12px}
+ #app{min-height:0}
+ .sidebar{width:100%;max-width:100%;border-right:0}
+ .chatPanel{display:none}
+ .layout.showChat .sidebar{display:none}
+ .layout.showChat .chatPanel{display:flex;width:100%}
+ #backBtn{display:block}
+ .topbar strong{font-size:15px}
+ .topbar{padding:0 9px}
+ .topbar button{padding:8px;font-size:12px}
 }
 </style>
 </head>
+
 <body>
+
 <section id="loginScreen">
   <div class="loginBox">
     <div class="logo">KULZZY RADIO</div>
     <h2>CHAT ADMIN</h2>
-    <p>Sign in with the administrator email and password created in Supabase.</p>
+    <p>Sign in with your Cloudflare administrator email and password.</p>
     <input id="adminEmail" type="email" placeholder="Admin email" autocomplete="username">
     <input id="adminPassword" type="password" placeholder="Admin password" autocomplete="current-password">
     <button class="primary" id="loginBtn">SIGN IN</button>
   </div>
-</section><div id="app" class="hidden">
+</section>
+
+<div id="app" class="hidden">
   <header class="topbar">
     <strong>KULZZY CHAT ADMIN</strong>
     <span class="spacer"></span>
     <button id="broadcastBtn">📢 Broadcast</button>
     <button id="logoutBtn">Log out</button>
   </header>
+
   <div class="layout" id="layout">
     <aside class="sidebar">
-      <div class="sidehead"><h3>Customers</h3><input id="userSearch" placeholder="Search customers..."></div>
-      <div id="usersList"><div class="placeholder">Loading customers...</div></div>
+      <div class="sidehead">
+        <h3>Customers</h3>
+        <input id="userSearch" placeholder="Search customers...">
+      </div>
+      <div id="usersList">
+        <div class="placeholder">Loading customers...</div>
+      </div>
     </aside>
+
     <section class="chatPanel">
       <div class="chathead">
         <button id="backBtn">‹ Back</button>
-        <div class="chatheadInfo"><strong id="selectedName">Select a customer</strong><small id="selectedCode">Choose a conversation from the list</small></div>
+        <div class="chatheadInfo">
+          <strong id="selectedName">Select a customer</strong>
+          <small id="selectedCode">Choose a conversation from the list</small>
+        </div>
       </div>
-      <main id="adminMessages"><div class="placeholder">Select a customer to view messages.</div></main>
+
+      <main id="adminMessages">
+        <div class="placeholder">Select a customer to view messages.</div>
+      </main>
+
       <div class="composer">
-        <div class="filePreview" id="filePreview"><span id="fileName"></span><button id="removeFile" type="button">×</button></div>
-        <div class="recording" id="recordingBar">● Recording voice note: <span id="recordTime">0:00</span> — tap 🎤 to finish and send</div>
+        <div class="filePreview" id="filePreview">
+          <span id="fileName"></span>
+          <button id="removeFile" type="button">×</button>
+        </div>
+
+        <div class="recording" id="recordingBar">
+          ● Recording voice note: <span id="recordTime">0:00</span> — tap 🎤 to finish and send
+        </div>
+
         <div class="composerRow">
           <button class="icon" id="attachBtn" title="Attach picture or video">＋</button>
           <input id="fileInput" type="file" accept="image/*,video/*">
@@ -82,231 +166,991 @@ body{margin:0;background:var(--n);color:#fff;font-family:Arial,Helvetica,sans-se
       </div>
     </section>
   </div>
-</div><div id="broadcastModal">
+</div>
+
+<div id="broadcastModal">
   <div class="modalBox">
     <h3>📢 Send Broadcast</h3>
     <p style="color:#aab8cf;font-size:13px">Send one announcement to all customers. You may include text, a picture, or a video.</p>
     <textarea id="broadcastText" maxlength="5000" placeholder="Write your announcement..."></textarea>
     <input id="broadcastFile" type="file" accept="image/*,video/*">
-    <div class="modalActions"><button class="secondary" id="cancelBroadcast">Cancel</button><button class="primary" id="sendBroadcast">SEND TO ALL</button></div>
+    <div class="modalActions">
+      <button class="secondary" id="cancelBroadcast">Cancel</button>
+      <button class="primary" id="sendBroadcast">SEND TO ALL</button>
+    </div>
   </div>
 </div>
-<div id="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+
+<div id="toast"></div>
+
+<script>
 "use strict";
-const SUPABASE_URL="https://dzbceefbfousvcejoqog.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_alTxMwdBXOXVDuBg55kUBQ_-GPIohTF";
-const MEDIA_BUCKET="participant-media";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
-let adminUser=null, users=[], selectedUser=null, selectedFile=null;
-let refreshTimer=null, mediaRecorder=null, recordedChunks=[], recordingTimer=null, recordingStartedAt=0, toastTimer=null, lastSignature="";
-const $=id=>document.getElementById(id);
-const loginScreen=$("loginScreen"), app=$("app"), layout=$("layout"), usersList=$("usersList"), messagesBox=$("adminMessages");
-const adminInput=$("adminInput"), adminSend=$("adminSend"), fileInput=$("fileInput"), filePreview=$("filePreview"), fileName=$("fileName");
-const toast=$("toast");
+/* =========================================================
+   KULZZY RADIO CHAT ADMIN
+   CLOUDFLARE WORKER + D1 + CLOUDINARY
+   ========================================================= */
 
-$("loginBtn").addEventListener("click",login);
-$("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
-$("adminEmail").addEventListener("keydown",e=>{if(e.key==="Enter")$("adminPassword").focus();});
-$("logoutBtn").addEventListener("click",logout);
-$("userSearch").addEventListener("input",renderUsers);
-$("backBtn").addEventListener("click",()=>layout.classList.remove("showChat"));
-$("adminSend").addEventListener("click",sendReply);
-adminInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendReply();}});
-adminInput.addEventListener("input",function(){this.style.height="43px";this.style.height=Math.min(this.scrollHeight,110)+"px";});
-$("attachBtn").addEventListener("click",()=>{if(selectedUser)fileInput.click();else showToast("Select a customer first.");});
-fileInput.addEventListener("change",()=>{
-  const f=fileInput.files&&fileInput.files[0];if(!f)return;
-  if(f.size>50*1024*1024){showToast("Please choose a file smaller than 50 MB.");fileInput.value="";return;}
-  selectedFile=f;fileName.textContent=f.name;filePreview.classList.add("active");
-});
-$("removeFile").addEventListener("click",clearFile);
-$("voiceBtn").addEventListener("click",toggleRecording);
-$("broadcastBtn").addEventListener("click",()=>{$("broadcastModal").classList.add("open");});
-$("cancelBroadcast").addEventListener("click",closeBroadcast);
-$("sendBroadcast").addEventListener("click",sendBroadcast);
-$("broadcastModal").addEventListener("click",e=>{if(e.target===$("broadcastModal"))closeBroadcast();});
+const API_BASE = "https://kulzzy-chat-api.donshangti2.workers.dev";
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const REFRESH_INTERVAL = 5000;
 
-async function login(){
-  const email=$("adminEmail").value.trim(),password=$("adminPassword").value;
-  if(!email||!password){showToast("Enter your admin email and password.");return;}
-  $("loginBtn").disabled=true;$("loginBtn").textContent="SIGNING IN...";
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email,password});
-    if(error)throw error;
-    const user=data.user;
-    const {data:admin,error:checkError}=await db.from("chat_admins").select("user_id").eq("user_id",user.id).maybeSingle();
-    if(checkError)throw checkError;
-    if(!admin){await db.auth.signOut();throw new Error("This account is not authorized as a chat administrator.");}
-    adminUser=user;loginScreen.classList.add("hidden");app.classList.remove("hidden");
-    await loadUsers();clearInterval(refreshTimer);refreshTimer=setInterval(refreshData,5000);
-  }catch(error){console.error(error);showToast(error.message||"Login failed.");}
-  finally{$("loginBtn").disabled=false;$("loginBtn").textContent="SIGN IN";}
-}
+let adminUser = null;
+let adminToken = null;
+let users = [];
+let selectedUser = null;
+let selectedFile = null;
+let refreshTimer = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordingTimer = null;
+let recordingStartedAt = 0;
+let recordingStream = null;
+let toastTimer = null;
+let lastSignature = "";
+let busy = false;
 
-async function logout(){
-  clearInterval(refreshTimer);
-  if(mediaRecorder)await stopRecording(false);
-  await db.auth.signOut();adminUser=null;selectedUser=null;users=[];app.classList.add("hidden");loginScreen.classList.remove("hidden");
-  $("adminPassword").value="";messagesBox.innerHTML='<div class="placeholder">Select a customer to view messages.</div>';
-}
+const $ = id => document.getElementById(id);
 
-async function loadUsers(){
-  if(!adminUser)return;
-  try{
-    const {data,error}=await db.from("chat_users").select("id,display_name,created_at").order("created_at",{ascending:false}).limit(1000);
-    if(error)throw error;
-    users=data||[];renderUsers();
-    if(selectedUser){
-      const stillThere=users.find(u=>u.id===selectedUser.id);
-      if(stillThere)selectedUser=stillThere;
-      else{selectedUser=null;showNoSelection();}
+const loginScreen = $("loginScreen");
+const app = $("app");
+const layout = $("layout");
+const usersList = $("usersList");
+const messagesBox = $("adminMessages");
+const adminInput = $("adminInput");
+const adminSend = $("adminSend");
+const fileInput = $("fileInput");
+const filePreview = $("filePreview");
+const fileName = $("fileName");
+const toast = $("toast");
+
+/* =========================================================
+   API CONNECTION
+   ========================================================= */
+
+async function apiRequest(path, options = {}) {
+    const headers = new Headers(options.headers || {});
+
+    if (options.body && !(options.body instanceof FormData)) {
+        headers.set("Content-Type", "application/json");
     }
-  }catch(error){console.error(error);showToast("Could not load customers. Check admin access and database policies.");}
+
+    if (adminToken) {
+        headers.set("Authorization", "Bearer " + adminToken);
+    }
+
+    let response;
+
+    try {
+        response = await fetch(API_BASE + path, {
+            ...options,
+            headers
+        });
+    } catch (error) {
+        throw new Error("Cannot connect to the Kulzzy Cloudflare chat server. Check your internet connection and API settings.");
+    }
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch (error) {
+        throw new Error("The chat server returned an invalid response.");
+    }
+
+    if (!response.ok || data.ok === false) {
+        throw new Error(data.error || data.message || "The request failed.");
+    }
+
+    return data;
 }
 
-function renderUsers(){
-  const term=$("userSearch").value.trim().toLowerCase();
-  const filtered=users.filter(u=>(u.display_name||"").toLowerCase().includes(term)||u.id.toLowerCase().includes(term));
-  usersList.innerHTML="";
-  if(!filtered.length){usersList.innerHTML='<div class="placeholder">No customers found.</div>';return;}
-  filtered.forEach(u=>{
-    const b=document.createElement("button");b.className="userItem"+(selectedUser&&selectedUser.id===u.id?" active":"");
-    const name=document.createElement("strong");name.textContent=u.display_name||"Unnamed customer";
-    const small=document.createElement("small");small.textContent="ID: "+u.id.slice(0,8).toUpperCase()+" · Joined "+formatDate(u.created_at);
-    b.append(name,small);b.addEventListener("click",()=>selectUser(u));usersList.appendChild(b);
-  });
+/* =========================================================
+   GENERAL HELPERS
+   ========================================================= */
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 4500);
 }
 
-async function selectUser(user){
-  selectedUser=user;layout.classList.add("showChat");$("selectedName").textContent=user.display_name||"Customer";
-  $("selectedCode").textContent="Customer ID: "+user.id;adminInput.disabled=false;adminSend.disabled=false;
-  adminInput.placeholder="Reply to "+(user.display_name||"customer")+"...";lastSignature="";renderUsers();await loadConversation(true);
-}
+function formatTime(value) {
+    const date = new Date(value);
 
-function showNoSelection(){
-  $("selectedName").textContent="Select a customer";$("selectedCode").textContent="Choose a conversation from the list";
-  adminInput.disabled=true;adminSend.disabled=true;messagesBox.innerHTML='<div class="placeholder">Select a customer to view messages.</div>';
-}
+    if (isNaN(date.getTime())) return "";
 
-async function refreshData(){await loadUsers();if(selectedUser)await loadConversation(false);}
-
-async function loadConversation(force){
-  if(!selectedUser||!adminUser)return;
-  try{
-    const {data,error}=await db.from("chat_messages").select("*")
-      .or(`sender_id.eq.${selectedUser.id},recipient_id.eq.${selectedUser.id},and(sender_role.eq.admin,recipient_id.is.null)`)
-      .order("created_at",{ascending:true}).limit(500);
-    if(error)throw error;
-    renderConversation(data||[],force);
-  }catch(error){console.error(error);showToast("Could not load this conversation.");}
-}
-
-function renderConversation(list,force){
-  const signature=list.map(m=>`${m.id}|${m.created_at}|${m.text_content}|${m.media_url}`).join(",");
-  if(signature===lastSignature&&!force)return;
-  const nearBottom=messagesBox.scrollHeight-messagesBox.scrollTop-messagesBox.clientHeight<120;
-  lastSignature=signature;messagesBox.innerHTML="";
-  if(!list.length){messagesBox.innerHTML='<div class="placeholder">No messages yet. Send a reply to start the conversation.</div>';return;}
-  list.forEach(m=>{
-    const row=document.createElement("div");row.className="msgrow "+(m.sender_role==="admin"?"admin":"customer");
-    const bubble=document.createElement("div");bubble.className="bubble";
-    const who=document.createElement("div");who.className="who";who.textContent=m.sender_role==="admin"?(m.recipient_id===null?"KULZZY RADIO · BROADCAST":"KULZZY RADIO"):(selectedUser.display_name||"Customer");bubble.appendChild(who);
-    if(m.text_content){const t=document.createElement("div");t.className="txt";t.textContent=m.text_content;bubble.appendChild(t);}
-    if(m.media_url&&m.message_type==="image"){const el=document.createElement("img");el.src=m.media_url;el.alt="Image";el.loading="lazy";el.addEventListener("click",()=>window.open(m.media_url,"_blank","noopener"));bubble.appendChild(el);}
-    if(m.media_url&&m.message_type==="video"){const el=document.createElement("video");el.src=m.media_url;el.controls=true;el.preload="metadata";bubble.appendChild(el);}
-    if(m.media_url&&m.message_type==="audio"){const el=document.createElement("audio");el.src=m.media_url;el.controls=true;el.preload="metadata";bubble.appendChild(el);}
-    const time=document.createElement("time");time.textContent=formatTime(m.created_at);bubble.appendChild(time);
-    row.appendChild(bubble);messagesBox.appendChild(row);
-  });
-  requestAnimationFrame(()=>{if(force||nearBottom)messagesBox.scrollTop=messagesBox.scrollHeight;});
-}
-
-async function sendReply(){
-  if(!adminUser||!selectedUser){showToast("Select a customer first.");return;}
-  if(mediaRecorder){await stopRecording(true);return;}
-  const text=adminInput.value.trim();if(!text&&!selectedFile)return;
-  adminSend.disabled=true;
-  try{
-    let mediaUrl=null,type="text";
-    if(selectedFile){type=getMediaType(selectedFile.type);mediaUrl=await uploadMedia(selectedFile);}
-    const {error}=await db.from("chat_messages").insert({
-      sender_id:adminUser.id,recipient_id:selectedUser.id,sender_role:"admin",
-      message_type:type,text_content:text,media_url:mediaUrl
+    return date.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit"
     });
-    if(error)throw error;
-    adminInput.value="";adminInput.style.height="43px";clearFile();lastSignature="";await loadConversation(true);
-  }catch(error){console.error(error);showToast(error.message||"Reply could not be sent.");}
-  finally{adminSend.disabled=!selectedUser;}
 }
 
-function clearFile(){selectedFile=null;fileInput.value="";fileName.textContent="";filePreview.classList.remove("active");}
+function formatDate(value) {
+    const date = new Date(value);
 
-async function uploadMedia(file){
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"upload";
-  const path=`${adminUser.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${safeName}`;
-  const {error}=await db.storage.from(MEDIA_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||undefined});
-  if(error)throw error;
-  const {data}=db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
-  if(!data||!data.publicUrl)throw new Error("Could not create media URL.");
-  return data.publicUrl;
-}
-function getMediaType(mime){mime=String(mime||"").toLowerCase();if(mime.startsWith("image/"))return"image";if(mime.startsWith("video/"))return"video";if(mime.startsWith("audio/"))return"audio";return"text";}
+    if (isNaN(date.getTime())) return "";
 
-async function toggleRecording(){
-  if(mediaRecorder){await stopRecording(true);return;}
-  if(!selectedUser){showToast("Select a customer first.");return;}
-  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){showToast("Voice recording is not supported here.");return;}
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];
-    const types=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
-    const mimeType=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
-    mediaRecorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
-    mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
-    mediaRecorder.onstop=async()=>{
-      stream.getTracks().forEach(t=>t.stop());const blob=new Blob(recordedChunks,{type:mimeType||"audio/webm"});mediaRecorder=null;
-      $("recordingBar").classList.remove("active");clearInterval(recordingTimer);$("voiceBtn").textContent="🎤";
-      if(!blob.size)return;
-      try{
-        const ext=blob.type.includes("mp4")?"mp4":blob.type.includes("ogg")?"ogg":"webm";
-        const file=new File([blob],`admin-voice-${Date.now()}.${ext}`,{type:blob.type});
-        const url=await uploadMedia(file);
-        const {error}=await db.from("chat_messages").insert({sender_id:adminUser.id,recipient_id:selectedUser.id,sender_role:"admin",message_type:"audio",text_content:"",media_url:url});
-        if(error)throw error;lastSignature="";await loadConversation(true);
-      }catch(error){console.error(error);showToast(error.message||"Voice note could not be sent.");}
-    };
-    mediaRecorder.start();recordingStartedAt=Date.now();$("recordingBar").classList.add("active");$("voiceBtn").textContent="■";
-    recordingTimer=setInterval(updateRecordingTime,500);
-  }catch(error){console.error(error);showToast("Microphone permission was denied or unavailable.");}
+    return date.toLocaleDateString();
 }
 
-async function stopRecording(send){
-  if(!mediaRecorder)return;
-  if(!send){try{mediaRecorder.onstop=null;mediaRecorder.stream?.getTracks().forEach(t=>t.stop());}catch(e){}}
-  if(mediaRecorder.state!=="inactive")mediaRecorder.stop();
-}
-function updateRecordingTime(){const s=Math.floor((Date.now()-recordingStartedAt)/1000);$("recordTime").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-
-function closeBroadcast(){$("broadcastModal").classList.remove("open");}
-async function sendBroadcast(){
-  if(!adminUser){showToast("Please sign in again.");return;}
-  const text=$("broadcastText").value.trim(),file=$("broadcastFile").files[0];
-  if(!text&&!file){showToast("Enter an announcement or choose a picture/video.");return;}
-  const btn=$("sendBroadcast");btn.disabled=true;btn.textContent="SENDING...";
-  try{
-    let mediaUrl=null,type="text";
-    if(file){if(file.size>50*1024*1024)throw new Error("Choose a file smaller than 50 MB.");type=getMediaType(file.type);if(type==="text")throw new Error("Choose a picture or video.");mediaUrl=await uploadMedia(file);}
-    const {error}=await db.from("chat_messages").insert({sender_id:adminUser.id,recipient_id:null,sender_role:"admin",message_type:type,text_content:text,media_url:mediaUrl});
-    if(error)throw error;
-    $("broadcastText").value="";$("broadcastFile").value="";closeBroadcast();lastSignature="";
-    showToast("Broadcast sent to customers.");
-    if(selectedUser)await loadConversation(true);
-  }catch(error){console.error(error);showToast(error.message||"Broadcast failed.");}
-  finally{btn.disabled=false;btn.textContent="SEND TO ALL";}
+function escapeText(value) {
+    return String(value || "");
 }
 
-function formatTime(value){const d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
-function formatDate(value){const d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleDateString();}
-function showToast(message){toast.textContent=message;toast.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display="none",4000);}
-</script></body>
+/* =========================================================
+   ADMIN LOGIN
+   ========================================================= */
+
+async function login() {
+    const email = $("adminEmail").value.trim();
+    const password = $("adminPassword").value;
+
+    if (!email || !password) {
+        showToast("Enter your administrator email and password.");
+        return;
+    }
+
+    const button = $("loginBtn");
+
+    button.disabled = true;
+    button.textContent = "SIGNING IN...";
+
+    try {
+        const result = await apiRequest("/api/admin/login", {
+            method: "POST",
+            body: JSON.stringify({
+                email,
+                password
+            })
+        });
+
+        if (!result.token || !result.admin) {
+            throw new Error("The server did not return a valid administrator session.");
+        }
+
+        adminToken = result.token;
+        adminUser = result.admin;
+
+        loginScreen.classList.add("hidden");
+        app.classList.remove("hidden");
+
+        await loadUsers();
+
+        clearInterval(refreshTimer);
+
+        refreshTimer = setInterval(refreshData, REFRESH_INTERVAL);
+
+        showToast("Welcome to Kulzzy Chat Admin.");
+
+    } catch (error) {
+        console.error("Admin login error:", error);
+        showToast(error.message || "Administrator login failed.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "SIGN IN";
+    }
+}
+
+async function logout() {
+    clearInterval(refreshTimer);
+
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try {
+            mediaRecorder.onstop = null;
+            mediaRecorder.stop();
+        } catch (error) {}
+
+        if (recordingStream) {
+            recordingStream.getTracks().forEach(track => track.stop());
+        }
+    }
+
+    try {
+        await apiRequest("/api/logout", {
+            method: "POST",
+            body: JSON.stringify({})
+        });
+    } catch (error) {
+        console.warn("Logout request:", error);
+    }
+
+    adminToken = null;
+    adminUser = null;
+    selectedUser = null;
+    users = [];
+    lastSignature = "";
+
+    app.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+
+    $("adminPassword").value = "";
+
+    adminInput.value = "";
+    adminInput.disabled = true;
+    adminSend.disabled = true;
+
+    showNoSelection();
+}
+
+/* =========================================================
+   CUSTOMER LIST
+   ========================================================= */
+
+async function loadUsers() {
+    if (!adminToken) return;
+
+    try {
+        const result = await apiRequest("/api/admin/customers");
+
+        users = Array.isArray(result.customers)
+            ? result.customers
+            : [];
+
+        renderUsers();
+
+        if (selectedUser) {
+            const updated = users.find(user => user.id === selectedUser.id);
+
+            if (updated) {
+                selectedUser = updated;
+            } else {
+                selectedUser = null;
+                showNoSelection();
+            }
+        }
+
+    } catch (error) {
+        console.error("Customer list error:", error);
+        showToast("Could not load customers: " + error.message);
+    }
+}
+
+function renderUsers() {
+    const term = $("userSearch").value.trim().toLowerCase();
+
+    const filtered = users.filter(user => {
+        const name = String(user.display_name || "").toLowerCase();
+        const id = String(user.id || "").toLowerCase();
+
+        return name.includes(term) || id.includes(term);
+    });
+
+    usersList.innerHTML = "";
+
+    if (!filtered.length) {
+        usersList.innerHTML =
+            '<div class="placeholder">No customers found.</div>';
+        return;
+    }
+
+    filtered.forEach(user => {
+        const button = document.createElement("button");
+
+        button.className =
+            "userItem" +
+            (selectedUser && selectedUser.id === user.id ? " active" : "");
+
+        const name = document.createElement("strong");
+        name.textContent = user.display_name || "Unnamed customer";
+
+        const small = document.createElement("small");
+
+        const preview = user.last_message
+            ? " · " + String(user.last_message).slice(0, 45)
+            : "";
+
+        small.textContent =
+            "ID: " +
+            String(user.id).slice(0, 8).toUpperCase() +
+            " · Joined " +
+            formatDate(user.created_at) +
+            preview;
+
+        button.append(name, small);
+
+        button.addEventListener("click", () => selectUser(user));
+
+        usersList.appendChild(button);
+    });
+}
+
+async function selectUser(user) {
+    selectedUser = user;
+
+    layout.classList.add("showChat");
+
+    $("selectedName").textContent =
+        user.display_name || "Customer";
+
+    $("selectedCode").textContent =
+        "Customer ID: " + user.id;
+
+    adminInput.disabled = false;
+    adminSend.disabled = false;
+
+    adminInput.placeholder =
+        "Reply to " + (user.display_name || "customer") + "...";
+
+    lastSignature = "";
+
+    renderUsers();
+
+    await loadConversation(true);
+}
+
+function showNoSelection() {
+    $("selectedName").textContent = "Select a customer";
+
+    $("selectedCode").textContent =
+        "Choose a conversation from the list";
+
+    adminInput.disabled = true;
+    adminSend.disabled = true;
+
+    messagesBox.innerHTML =
+        '<div class="placeholder">Select a customer to view messages.</div>';
+}
+
+/* =========================================================
+   REFRESH AND CONVERSATIONS
+   ========================================================= */
+
+async function refreshData() {
+    if (!adminToken) return;
+
+    await loadUsers();
+
+    if (selectedUser) {
+        await loadConversation(false);
+    }
+}
+
+async function loadConversation(force = false) {
+    if (!selectedUser || !adminToken) return;
+
+    try {
+        const result = await apiRequest(
+            "/api/messages?customerId=" +
+            encodeURIComponent(selectedUser.id)
+        );
+
+        const list = Array.isArray(result.messages)
+            ? result.messages
+            : [];
+
+        renderConversation(list, force);
+
+    } catch (error) {
+        console.error("Conversation loading error:", error);
+        showToast("Could not load this conversation: " + error.message);
+    }
+}
+
+function renderConversation(list, force) {
+    const signature = list.map(message =>
+        [
+            message.id,
+            message.created_at,
+            message.content,
+            message.media_url
+        ].join("|")
+    ).join(",");
+
+    if (signature === lastSignature && !force) return;
+
+    const nearBottom =
+        messagesBox.scrollHeight -
+        messagesBox.scrollTop -
+        messagesBox.clientHeight < 120;
+
+    lastSignature = signature;
+
+    messagesBox.innerHTML = "";
+
+    if (!list.length) {
+        messagesBox.innerHTML =
+            '<div class="placeholder">No messages yet. Send a reply to start the conversation.</div>';
+        return;
+    }
+
+    list.forEach(message => {
+        const isAdmin = message.sender_role === "admin";
+
+        const row = document.createElement("div");
+
+        row.className = "msgrow " + (isAdmin ? "admin" : "customer");
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        const who = document.createElement("div");
+        who.className = "who";
+
+        if (isAdmin) {
+            who.textContent = message.recipient_id
+                ? "KULZZY RADIO"
+                : "KULZZY RADIO · BROADCAST";
+        } else {
+            who.textContent =
+                selectedUser.display_name || "Customer";
+        }
+
+        bubble.appendChild(who);
+
+        if (message.content) {
+            const text = document.createElement("div");
+            text.className = "txt";
+            text.textContent = message.content;
+            bubble.appendChild(text);
+        }
+
+        if (message.media_url) {
+            if (message.message_type === "image") {
+                const image = document.createElement("img");
+
+                image.src = message.media_url;
+                image.alt = "Shared image";
+                image.loading = "lazy";
+
+                image.addEventListener("click", () => {
+                    window.open(message.media_url, "_blank", "noopener");
+                });
+
+                bubble.appendChild(image);
+
+            } else if (message.message_type === "video") {
+                const video = document.createElement("video");
+
+                video.src = message.media_url;
+                video.controls = true;
+                video.preload = "metadata";
+                video.playsInline = true;
+
+                bubble.appendChild(video);
+
+            } else if (message.message_type === "audio") {
+                const audio = document.createElement("audio");
+
+                audio.src = message.media_url;
+                audio.controls = true;
+                audio.preload = "metadata";
+
+                bubble.appendChild(audio);
+            }
+        }
+
+        const time = document.createElement("time");
+        time.textContent = formatTime(message.created_at);
+
+        bubble.appendChild(time);
+        row.appendChild(bubble);
+        messagesBox.appendChild(row);
+    });
+
+    requestAnimationFrame(() => {
+        if (force || nearBottom) {
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+    });
+}
+
+/* =========================================================
+   CLOUDINARY MEDIA UPLOAD
+   ========================================================= */
+
+async function uploadMedia(file) {
+    if (!file) throw new Error("No file selected.");
+
+    if (file.size > 50 * 1024 * 1024) {
+        throw new Error("Please choose a file smaller than 50 MB.");
+    }
+
+    const sign = await apiRequest("/api/media/sign", {
+        method: "POST",
+        body: JSON.stringify({})
+    });
+
+    if (
+        !sign.uploadUrl ||
+        !sign.apiKey ||
+        !sign.signature ||
+        !sign.timestamp ||
+        !sign.folder
+    ) {
+        throw new Error("Cloudinary signing information is incomplete.");
+    }
+
+    const form = new FormData();
+
+    form.append("file", file);
+    form.append("api_key", sign.apiKey);
+    form.append("timestamp", String(sign.timestamp));
+    form.append("folder", sign.folder);
+    form.append("signature", sign.signature);
+
+    let response;
+
+    try {
+        response = await fetch(sign.uploadUrl, {
+            method: "POST",
+            body: form
+        });
+    } catch (error) {
+        throw new Error("Could not upload media. Check your connection.");
+    }
+
+    const result = await response.json();
+
+    if (!response.ok || !result.secure_url) {
+        throw new Error(
+            result.error?.message || "Cloudinary upload failed."
+        );
+    }
+
+    return result.secure_url;
+}
+
+function getMediaType(mime) {
+    mime = String(mime || "").toLowerCase();
+
+    if (mime.startsWith("image/")) return "image";
+    if (mime.startsWith("video/")) return "video";
+    if (mime.startsWith("audio/")) return "audio";
+
+    return "text";
+}
+
+/* =========================================================
+   PRIVATE ADMIN REPLY
+   ========================================================= */
+
+async function sendReply() {
+    if (!adminToken || !selectedUser) {
+        showToast("Select a customer first.");
+        return;
+    }
+
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        await stopRecording(true);
+        return;
+    }
+
+    if (busy) return;
+
+    const text = adminInput.value.trim();
+
+    if (!text && !selectedFile) return;
+
+    busy = true;
+    adminSend.disabled = true;
+
+    try {
+        let mediaUrl = null;
+        let messageType = "text";
+
+        if (selectedFile) {
+            messageType = getMediaType(selectedFile.type);
+
+            if (messageType === "text") {
+                throw new Error("Please select an image or video.");
+            }
+
+            showToast("Uploading attachment...");
+            mediaUrl = await uploadMedia(selectedFile);
+        }
+
+        await apiRequest("/api/messages", {
+            method: "POST",
+            body: JSON.stringify({
+                messageType,
+                content: text,
+                mediaUrl,
+                recipientId: selectedUser.id
+            })
+        });
+
+        adminInput.value = "";
+        adminInput.style.height = "43px";
+
+        clearFile();
+
+        lastSignature = "";
+
+        await loadConversation(true);
+
+        showToast("Reply sent.");
+
+    } catch (error) {
+        console.error("Reply error:", error);
+        showToast(error.message || "Reply could not be sent.");
+    } finally {
+        busy = false;
+        adminSend.disabled = !selectedUser;
+    }
+}
+
+/* =========================================================
+   ATTACHMENT
+   ========================================================= */
+
+function clearFile() {
+    selectedFile = null;
+    fileInput.value = "";
+    fileName.textContent = "";
+    filePreview.classList.remove("active");
+}
+
+/* =========================================================
+   ADMIN VOICE NOTES
+   ========================================================= */
+
+async function toggleRecording() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        await stopRecording(true);
+        return;
+    }
+
+    if (!selectedUser) {
+        showToast("Select a customer first.");
+        return;
+    }
+
+    if (
+        !navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia ||
+        typeof MediaRecorder === "undefined"
+    ) {
+        showToast("Voice recording is not supported here.");
+        return;
+    }
+
+    try {
+        recordingStream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        recordedChunks = [];
+
+        const types = [
+            "audio/webm;codecs=opus",
+            "audio/webm",
+            "audio/mp4",
+            "audio/ogg;codecs=opus"
+        ];
+
+        const mimeType = types.find(type =>
+            MediaRecorder.isTypeSupported(type)
+        ) || "";
+
+        mediaRecorder = mimeType
+            ? new MediaRecorder(recordingStream, {mimeType})
+            : new MediaRecorder(recordingStream);
+
+        mediaRecorder.ondataavailable = event => {
+            if (event.data && event.data.size) {
+                recordedChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop = async () => {
+            recordingStream?.getTracks().forEach(track => track.stop());
+            recordingStream = null;
+
+            const blob = new Blob(recordedChunks, {
+                type: mimeType || "audio/webm"
+            });
+
+            mediaRecorder = null;
+
+            $("recordingBar").classList.remove("active");
+            $("voiceBtn").textContent = "🎤";
+
+            clearInterval(recordingTimer);
+
+            if (!blob.size) return;
+
+            try {
+                const extension = blob.type.includes("mp4")
+                    ? "mp4"
+                    : blob.type.includes("ogg")
+                    ? "ogg"
+                    : "webm";
+
+                const file = new File(
+                    [blob],
+                    "kulzzy-admin-voice-" + Date.now() + "." + extension,
+                    {type: blob.type}
+                );
+
+                showToast("Uploading voice note...");
+
+                const mediaUrl = await uploadMedia(file);
+
+                await apiRequest("/api/messages", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        messageType: "audio",
+                        content: "",
+                        mediaUrl,
+                        recipientId: selectedUser.id
+                    })
+                });
+
+                lastSignature = "";
+
+                await loadConversation(true);
+
+                showToast("Voice note sent.");
+
+            } catch (error) {
+                console.error("Voice note error:", error);
+                showToast(error.message || "Voice note could not be sent.");
+            }
+        };
+
+        mediaRecorder.start();
+
+        recordingStartedAt = Date.now();
+
+        $("recordingBar").classList.add("active");
+        $("voiceBtn").textContent = "■";
+
+        updateRecordingTime();
+
+        recordingTimer = setInterval(updateRecordingTime, 500);
+
+    } catch (error) {
+        console.error(error);
+        showToast("Microphone permission was denied or unavailable.");
+    }
+}
+
+async function stopRecording(send) {
+    if (!mediaRecorder) return;
+
+    if (!send) {
+        mediaRecorder.onstop = null;
+
+        try {
+            if (mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+            }
+        } catch (error) {}
+
+        recordingStream?.getTracks().forEach(track => track.stop());
+        recordingStream = null;
+        mediaRecorder = null;
+
+        clearInterval(recordingTimer);
+
+        $("recordingBar").classList.remove("active");
+        $("voiceBtn").textContent = "🎤";
+
+        return;
+    }
+
+    if (mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+    }
+}
+
+function updateRecordingTime() {
+    const seconds = Math.floor(
+        (Date.now() - recordingStartedAt) / 1000
+    );
+
+    $("recordTime").textContent =
+        Math.floor(seconds / 60) +
+        ":" +
+        String(seconds % 60).padStart(2, "0");
+}
+
+/* =========================================================
+   BROADCAST TO ALL CUSTOMERS
+   ========================================================= */
+
+function closeBroadcast() {
+    $("broadcastModal").classList.remove("open");
+}
+
+async function sendBroadcast() {
+    if (!adminToken) {
+        showToast("Please sign in again.");
+        return;
+    }
+
+    if (busy) return;
+
+    const text = $("broadcastText").value.trim();
+    const file = $("broadcastFile").files[0];
+
+    if (!text && !file) {
+        showToast("Enter an announcement or choose a picture/video.");
+        return;
+    }
+
+    const button = $("sendBroadcast");
+
+    button.disabled = true;
+    button.textContent = "SENDING...";
+
+    try {
+        let mediaUrl = null;
+        let messageType = "text";
+
+        if (file) {
+            if (file.size > MAX_FILE_SIZE) {
+                throw new Error("Choose a file smaller than 50 MB.");
+            }
+
+            messageType = getMediaType(file.type);
+
+            if (messageType === "text") {
+                throw new Error("Choose an image or video.");
+            }
+
+            mediaUrl = await uploadMedia(file);
+        }
+
+        /*
+          No recipientId is supplied here.
+          The API treats this as an official broadcast.
+        */
+
+        await apiRequest("/api/messages", {
+            method: "POST",
+            body: JSON.stringify({
+                messageType,
+                content: text,
+                mediaUrl
+            })
+        });
+
+        $("broadcastText").value = "";
+        $("broadcastFile").value = "";
+
+        closeBroadcast();
+
+        lastSignature = "";
+
+        if (selectedUser) {
+            await loadConversation(true);
+        }
+
+        showToast("Broadcast sent.");
+
+    } catch (error) {
+        console.error("Broadcast error:", error);
+        showToast(error.message || "Broadcast failed.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "SEND TO ALL";
+    }
+}
+
+/* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
+
+$("loginBtn").addEventListener("click", login);
+
+$("adminPassword").addEventListener("keydown", event => {
+    if (event.key === "Enter") login();
+});
+
+$("adminEmail").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        $("adminPassword").focus();
+    }
+});
+
+$("logoutBtn").addEventListener("click", logout);
+
+$("userSearch").addEventListener("input", renderUsers);
+
+$("backBtn").addEventListener("click", () => {
+    layout.classList.remove("showChat");
+});
+
+$("adminSend").addEventListener("click", sendReply);
+
+adminInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendReply();
+    }
+});
+
+adminInput.addEventListener("input", function() {
+    this.style.height = "43px";
+    this.style.height = Math.min(this.scrollHeight, 110) + "px";
+});
+
+$("attachBtn").addEventListener("click", () => {
+    if (selectedUser) {
+        fileInput.click();
+    } else {
+        showToast("Select a customer first.");
+    }
+});
+
+fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0];
+
+    if (!file) return;
+
+    if (
+        !file.type.startsWith("image/") &&
+        !file.type.startsWith("video/")
+    ) {
+        showToast("Please select an image or video.");
+        fileInput.value = "";
+        return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+        showToast("Please choose a file smaller than 50 MB.");
+        fileInput.value = "";
+        return;
+    }
+
+    selectedFile = file;
+
+    fileName.textContent = file.name;
+
+    filePreview.classList.add("active");
+});
+
+$("removeFile").addEventListener("click", clearFile);
+
+$("voiceBtn").addEventListener("click", toggleRecording);
+
+$("broadcastBtn").addEventListener("click", () => {
+    $("broadcastModal").classList.add("open");
+});
+
+$("cancelBroadcast").addEventListener("click", closeBroadcast);
+
+$("sendBroadcast").addEventListener("click", sendBroadcast);
+
+$("broadcastModal").addEventListener("click", event => {
+    if (event.target === $("broadcastModal")) {
+        closeBroadcast();
+    }
+});
+
+/* =========================================================
+   INITIAL STATE
+   ========================================================= */
+
+showNoSelection();
+
+</script>
+</body>
 </html>
